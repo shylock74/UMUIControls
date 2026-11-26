@@ -75,7 +75,12 @@ public struct UMUIPicker: View {
         size == .normal ? 5 : 4
     }
     
+    /// Always left-aligned inside whatever width the parent offers.
     public var body: some View {
+        content.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var content: some View {
         HStack(alignment: .center, spacing: 8) {
             // Optional Leading Label
             if let label = label {
