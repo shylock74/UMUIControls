@@ -128,6 +128,9 @@ struct UMUITextFieldModern: View {
     public let labelWidth: CGFloat
     
     @State private var localText: String = ""
+    /// Last text this control wrote to `value`. When a non-observable model is redrawn later,
+    /// `value` arrives as "changed" to this text; ignoring it keeps keys typed since then.
+    @State private var lastCommitted: String? = nil
     @State private var isPasswordVisible: Bool = false
     @State private var debouncer = TextFieldDebouncer()
     @FocusState private var isFocused: Bool
@@ -226,6 +229,10 @@ struct UMUITextFieldModern: View {
             localText = value
         }
         .onChange(of: value) { newValue in
+            if newValue == lastCommitted {
+                lastCommitted = nil
+                return
+            }
             if localText != newValue {
                 localText = newValue
             }
@@ -265,6 +272,7 @@ struct UMUITextFieldModern: View {
         let currentText = localText
         debouncer.debounce(delay: 0.3) {
             if self.value != currentText {
+                self.lastCommitted = currentText
                 self.value = currentText
             }
         }
@@ -273,6 +281,7 @@ struct UMUITextFieldModern: View {
     private func commitChanges() {
         debouncer.cancel()
         if value != localText {
+            lastCommitted = localText
             value = localText
         }
     }
@@ -290,6 +299,9 @@ struct UMUITextFieldLegacy: View {
     public let labelWidth: CGFloat
     
     @State private var localText: String = ""
+    /// Last text this control wrote to `value`. When a non-observable model is redrawn later,
+    /// `value` arrives as "changed" to this text; ignoring it keeps keys typed since then.
+    @State private var lastCommitted: String? = nil
     @State private var isPasswordVisible: Bool = false
     @State private var debouncer = TextFieldDebouncer()
     @State private var isFocused: Bool = false
@@ -386,6 +398,10 @@ struct UMUITextFieldLegacy: View {
             localText = value
         }
         .onChange(of: value) { newValue in
+            if newValue == lastCommitted {
+                lastCommitted = nil
+                return
+            }
             if localText != newValue {
                 localText = newValue
             }
@@ -420,6 +436,7 @@ struct UMUITextFieldLegacy: View {
         let currentText = localText
         debouncer.debounce(delay: 0.3) {
             if self.value != currentText {
+                self.lastCommitted = currentText
                 self.value = currentText
             }
         }
@@ -428,6 +445,7 @@ struct UMUITextFieldLegacy: View {
     private func commitChanges() {
         debouncer.cancel()
         if value != localText {
+            lastCommitted = localText
             value = localText
         }
     }

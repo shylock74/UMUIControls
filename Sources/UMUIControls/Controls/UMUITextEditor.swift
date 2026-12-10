@@ -62,6 +62,9 @@ public struct UMUITextEditor: View {
     public let onSubmit: (() -> Void)?
 
     @State private var localText: String = ""
+    /// Last text this control wrote to `value`. When a non-observable model is redrawn later,
+    /// `value` arrives as "changed" to this text; ignoring it keeps keys typed since then.
+    @State private var lastCommitted: String? = nil
     @State private var debouncer = UMUITextEditorDebouncer()
     @FocusState private var isFocused: Bool
 
@@ -134,6 +137,10 @@ public struct UMUITextEditor: View {
             localText = value
         }
         .onChange(of: value) { newValue in
+            if newValue == lastCommitted {
+                lastCommitted = nil
+                return
+            }
             if localText != newValue {
                 localText = newValue
             }
@@ -160,12 +167,14 @@ public struct UMUITextEditor: View {
         let currentText = localText
         guard debounceInterval > 0 else {
             if value != currentText {
+                lastCommitted = currentText
                 value = currentText
             }
             return
         }
         debouncer.debounce(delay: debounceInterval) {
             if self.value != currentText {
+                self.lastCommitted = currentText
                 self.value = currentText
             }
         }
@@ -174,6 +183,7 @@ public struct UMUITextEditor: View {
     private func commitChanges() {
         debouncer.cancel()
         if value != localText {
+            lastCommitted = localText
             value = localText
         }
     }
