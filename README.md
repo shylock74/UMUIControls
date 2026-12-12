@@ -803,7 +803,7 @@ public init(tintColor: Color? = nil)
 #### Design & Interactive Behavior
 - **Concentric Motion:** Features two rings rotating in opposite directions. The outer wheel rotates clockwise, and the inner wheel rotates counterclockwise at a different speed (`1.5x` speed).
 - **Responsive Scaling:** Dynamically adjusts the outer and inner stroke widths based on the allocated frame size (e.g. thinner strokes if size <= 24pt, thicker strokes if size > 24pt).
-- **Animation:** Runs a continuous, linear rotation animation triggered `onAppear`.
+- **Animation:** Runs a continuous, linear rotation driven by Core Animation, outside the app's main thread: a spinner on screen costs no CPU and triggers no SwiftUI updates. Being an `NSView` underneath, it is not drawn by `ImageRenderer`.
 
 #### Usage Examples
 ```swift
