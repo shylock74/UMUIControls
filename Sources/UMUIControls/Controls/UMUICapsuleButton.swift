@@ -172,13 +172,18 @@ struct CapsuleButtonStyle: ButtonStyle {
                 backgroundFill(tint: tint, isPressed: isPressed)
             )
             .background(
-                UMUICapsuleGlow(
-                    color: tint,
-                    secondaryColor: (style == .accent) ? environment.umSecondaryColor : nil,
-                    isHovered: isHovered,
-                    isPressed: isPressed
-                )
-                .opacity(glow ? 1 : 0)
+                // Built only when wanted: hidden with opacity, the halo would keep
+                // breathing and redraw the window at every frame.
+                Group {
+                    if glow {
+                        UMUICapsuleGlow(
+                            color: tint,
+                            secondaryColor: (style == .accent) ? environment.umSecondaryColor : nil,
+                            isHovered: isHovered,
+                            isPressed: isPressed
+                        )
+                    }
+                }
             )
             .scaleEffect(scale)
             .opacity(isEnabled ? 1.0 : 0.4)
