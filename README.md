@@ -1538,3 +1538,6 @@ ScrollView {
 ```
 
 Ratios are limited to 0.4 ... 2.5 and an unknown one (`nil`) is square. The placement rules live in `UMUIMasonryLayout` (`columns`, `columnCount`, `columnWidth`, `clampedRatio`), apart from any view.
+
+## UMUIAccordion & UMUIAccordionSection
+Mutually-exclusive collapsible section container for dense inspector panels. Tapping a header expands its section and collapses any previously open section; folded content is lazily omitted until expanded. Supports optional SF Symbol icons and right-aligned status badges (e.g., `"ON"`, summary labels) visible even when collapsed.
