@@ -423,7 +423,11 @@ public init(
     options: [String],
     selection: Binding<String>,
     size: UMUISegmentedBarSize = .small,
-    labelWidth: CGFloat = 80
+    labelWidth: CGFloat = 80,
+    mode: UMUISegmentedBarMode = .auto,
+    iconProvider: ((String) -> String?)? = nil,
+    horizontalPadding: CGFloat? = nil,
+    titleOnlySelected: Bool = false     // only the selected segment shows its title
 )
 
 // 2. Multi Selection
@@ -444,6 +448,7 @@ public init(
 | `selection` | `Binding` | *Required* | Bound selection (a `String` or a `Set<String>`). |
 | `size` | `UMUISegmentedBarSize`| `.small` | Sizing configuration: `.normal` or `.small`. |
 | `labelWidth` | `CGFloat` | `80` | Minimum width of the leading label column. A longer label widens it instead of being truncated. |
+| `titleOnlySelected` | `Bool` | `false` | Single selection with `iconProvider`: the other segments show only their icon, with the title in the tooltip. For many options in a toolbar. |
 
 #### Gliding Mechanisms
 - **Gliding Pill (Single-Selection):** Employs SwiftUI's `@Namespace` and hardware-accelerated `matchedGeometryEffect` to perform buttery-smooth gliding animations from one segment to the next.
@@ -1253,6 +1258,29 @@ UMUIStepBar(
 ```
 
 Each entry is an accessible button labelled "Title, state". Steps are values: recompute the array from your model in a small subview so only the bar redraws.
+
+---
+
+### 25j3. `UMUISectionPicker`
+The switch between the sections of a window, for the top of a sidebar: equal segments with an icon over a short name, a count badge in the corner of each (99+ past 99) and an optional ⌘ shortcut (shown in the tooltip). The selected segment has a sliding raised backdrop. macOS 12.
+
+```swift
+public struct UMUISectionPickerItem<ID: Hashable>: Identifiable {
+    public init(id: ID, title: String, systemImage: String,
+                badge: Int = 0, shortcut: KeyEquivalent? = nil)
+}
+
+public init(items: [UMUISectionPickerItem<ID>], selection: Binding<ID>)
+```
+
+```swift
+UMUISectionPicker(items: [
+    .init(id: "boards", title: "Boards", systemImage: "rectangle.stack", shortcut: "1"),
+    .init(id: "videos", title: "Videos", systemImage: "film", badge: 3, shortcut: "2")
+], selection: $section)
+```
+
+Each segment is an accessible button labelled "Title, count" and marked selected.
 
 ---
 

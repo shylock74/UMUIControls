@@ -40,6 +40,11 @@ Distribution: Swift Package (`https://github.com/shylock74/UMUIControls`), tagge
 
 ---
 
+## Feature Deep-Dive: sections and toolbar views (1.0.5)
+
+- `UMUISectionPicker` (`Controls/UMUISectionPicker.swift`) switches the sections of a window from the top of a sidebar. Items are values (`UMUISectionPickerItem`): id, title, SF Symbol, badge, ⌘ key. The selected backdrop slides with `matchedGeometryEffect`; the badge sits inside the segment so the bar never clips it.
+- `UMUISegmentedBar(titleOnlySelected:)` shows the title only on the selected segment and the icon alone on the others (tooltip = title). It keeps a bar of five views short enough for the middle of a toolbar.
+
 ## How to Add a Control
 
 1. Create `Controls/UMUIName.swift` following the conventions above.

@@ -63,6 +63,10 @@ public struct UMUISegmentedBar: View {
     
     /// Optional custom horizontal padding for each segment.
     public let customHorizontalPadding: CGFloat?
+
+    /// Only the selected segment shows its title; the others show the icon, with the title
+    /// in the tooltip. For a bar of many options in little room (a toolbar). Needs `iconProvider`.
+    public let titleOnlySelected: Bool
     
     @Namespace private var animationNamespace
     @State private var hoveredOption: String? = nil
@@ -77,6 +81,7 @@ public struct UMUISegmentedBar: View {
     ///   - mode: Display mode (default is `.auto`).
     ///   - iconProvider: Optional closure returning an SF symbol name for an option.
     ///   - horizontalPadding: Optional custom horizontal padding per segment.
+    ///   - titleOnlySelected: Only the selected segment shows its title (default is `false`).
     public init(
         label: String? = nil,
         options: [String],
@@ -85,7 +90,8 @@ public struct UMUISegmentedBar: View {
         labelWidth: CGFloat = 80,
         mode: UMUISegmentedBarMode = .auto,
         iconProvider: ((String) -> String?)? = nil,
-        horizontalPadding: CGFloat? = nil
+        horizontalPadding: CGFloat? = nil,
+        titleOnlySelected: Bool = false
     ) {
         self.label = label
         self.options = options
@@ -95,6 +101,7 @@ public struct UMUISegmentedBar: View {
         self.mode = mode
         self.iconProvider = iconProvider
         self.customHorizontalPadding = horizontalPadding
+        self.titleOnlySelected = titleOnlySelected
     }
     
     private var optionFont: Font {
@@ -174,21 +181,27 @@ public struct UMUISegmentedBar: View {
                         selection = option
                     }
                 } label: {
+                    let icon = iconProvider?(option)
+                    let iconOnly = titleOnlySelected && icon != nil && selection != option
                     HStack(spacing: 5) {
-                        if let iconName = iconProvider?(option) {
+                        if let iconName = icon {
                             Image(systemName: iconName)
                                 .font(.system(size: size == .normal ? 12 : 11))
                         }
-                        Text(option)
-                            .font(optionFont)
-                            .lineLimit(1)
+                        if !iconOnly {
+                            Text(option)
+                                .font(optionFont)
+                                .lineLimit(1)
+                        }
                     }
                     .foregroundColor(selection == option ? Color.accentColor : Color.secondary)
-                    .padding(.horizontal, horizontalPadding)
+                    .padding(.horizontal, iconOnly ? 8 : horizontalPadding)
                     .padding(.vertical, verticalPadding)
-                    .frame(minWidth: size == .normal ? 55 : 45)
+                    .frame(minWidth: titleOnlySelected ? nil : (size == .normal ? 55 : 45))
                 }
                 .buttonStyle(.plain)
+                .help(option)
+                .accessibilityLabel(option)
                 .contentShape(Rectangle())
                 .background(
                     // Sliding Capsule Backdrop
