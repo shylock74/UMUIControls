@@ -58,6 +58,7 @@ To maintain a clean modular architecture, components are structured into dedicat
    - [UMUIKeyValueEditor](#25h-umuikeyvalueeditor)
    - [UMUIInspectorRow](#25i-umuiinspectorrow)
    - [UMUIThreeColumnSplitView](#25j-umuithreecolumnsplitview)
+   - [UMUIStepBar](#25j2-umuistepbar)
    - [UMUIHexColorField & Hex Helpers](#25k-umuihexcolorfield--hex-helpers)
    - [UMUIEmptyStateView](#25l-umuiemptystateview)
    - [UMUIPopoverInfo](#25m-umuipopoverinfo)
@@ -1216,6 +1217,42 @@ public init(
     @ViewBuilder inspector: () -> Inspector
 )
 ```
+
+---
+
+### 25j2. `UMUIStepBar`
+Navigation bar for the phases of a workflow. Each step has an SF Symbol, a title and a state; any step can be selected at any time (free navigation). Selected step: tinted accent fill. Reaches `UMUIStepBar` from macOS 11; the automatic switch to icon-only needs macOS 13.
+
+States (`UMUIStepState`): `.todo` (plain), `.done` (green check badge), `.warning` (orange dot: prerequisite missing), `.running` (pulsing accent dot).
+
+```swift
+public struct UMUIStep<ID: Hashable>: Identifiable {
+    public init(id: ID, title: String, systemImage: String,
+                state: UMUIStepState = .todo, help: String? = nil)
+}
+
+public init(
+    steps: [UMUIStep<ID>],
+    selection: Binding<ID>,
+    isCompact: Bool = false,                 // icon-only with tooltips; also automatic when titles do not fit
+    size: UMUISegmentedBarSize = .small,
+    showsConnectors: Bool = true             // thin lines between steps
+)
+```
+
+```swift
+UMUIStepBar(
+    steps: [
+        UMUIStep(id: "product", title: "Product", systemImage: "shippingbox", state: .done),
+        UMUIStep(id: "scene", title: "Scene", systemImage: "photo.on.rectangle"),
+        UMUIStep(id: "generate", title: "Generate", systemImage: "sparkles", state: .running)
+    ],
+    selection: $phase,
+    isCompact: !isGuided
+)
+```
+
+Each entry is an accessible button labelled "Title, state". Steps are values: recompute the array from your model in a small subview so only the bar redraws.
 
 ---
 
