@@ -1280,7 +1280,7 @@ UMUISectionPicker(items: [
 ], selection: $section)
 ```
 
-Each segment is an accessible button labelled "Title, count" and marked selected.
+Each segment is an accessible button labelled "Title, count" and marked selected. When the names do not fit the width (macOS 13+), the segments show only their icons; the name stays in the tooltip and the accessibility label.
 
 ---
 

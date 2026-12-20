@@ -4,7 +4,9 @@
 //
 //  The switch between the sections of a window: equal segments with an icon over a short
 //  name, a count badge in the corner of each, and an optional ⌘ shortcut. Made for the top
-//  of a sidebar, where a row of tabs would be too wide and a list too tall.
+//  of a sidebar, where a row of tabs would be too wide and a list too tall. When the names
+//  do not fit the width (a narrow sidebar, many sections), the segments show only their
+//  icons; the name stays in the tooltip and in the accessibility label.
 //
 
 import SwiftUI
@@ -52,9 +54,21 @@ public struct UMUISectionPicker<ID: Hashable>: View {
     }
 
     public var body: some View {
+        // ViewThatFits measures the ideal width: with names, the sum of the names
+        if #available(macOS 13.0, *) {
+            ViewThatFits(in: .horizontal) {
+                bar(showsTitles: true)
+                bar(showsTitles: false)
+            }
+        } else {
+            bar(showsTitles: true)
+        }
+    }
+
+    private func bar(showsTitles: Bool) -> some View {
         HStack(spacing: 2) {
             ForEach(items) { item in
-                segment(item)
+                segment(item, showsTitle: showsTitles)
             }
         }
         .padding(2)
@@ -64,7 +78,7 @@ public struct UMUISectionPicker<ID: Hashable>: View {
     }
 
     @ViewBuilder
-    private func segment(_ item: UMUISectionPickerItem<ID>) -> some View {
+    private func segment(_ item: UMUISectionPickerItem<ID>, showsTitle: Bool) -> some View {
         let selected = item.id == selection
         let button = Button {
             withAnimation(.spring(response: 0.26, dampingFraction: 0.8)) { selection = item.id }
@@ -73,14 +87,16 @@ public struct UMUISectionPicker<ID: Hashable>: View {
                 Image(systemName: item.systemImage)
                     .font(.system(size: 14, weight: .medium))
                     .frame(height: 16)
-                Text(item.title)
-                    .font(.system(size: 10, weight: selected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .fixedSize()
+                if showsTitle {
+                    Text(item.title)
+                        .font(.system(size: 10, weight: selected ? .semibold : .regular))
+                        .lineLimit(1)
+                }
             }
             .foregroundColor(selected ? .accentColor : .secondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 3)
+            .padding(.vertical, showsTitle ? 5 : 7)
             .background {
                 if selected {
                     RoundedRectangle(cornerRadius: 6)
