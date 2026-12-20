@@ -1606,3 +1606,13 @@ Ratios are limited to 0.4 ... 2.5 and an unknown one (`nil`) is square. The plac
 
 ## UMUIAccordion & UMUIAccordionSection
 Mutually-exclusive collapsible section container for dense inspector panels. Tapping a header expands its section and collapses any previously open section; folded content is lazily omitted until expanded. Supports optional SF Symbol icons and right-aligned status badges (e.g., `"ON"`, summary labels) visible even when collapsed.
+
+## UMUIRangeBar
+One-line In / Out bar for a time range: the In point, the (optional) range length and the Out point, with a button on each side that sets the point at the playhead and an optional reset button. Stateless and format-agnostic: the host passes the texts already formatted.
+
+```swift
+UMUIRangeBar(inText: "00:00:12:05", outText: "00:01:40:00", durationText: "00:01:27:20",
+             onSetIn: { setIn () }, onSetOut: { setOut () }, onReset: { resetRange () })
+```
+
+Parameters: `inText`, `outText`, `durationText: String? = nil`, `onSetIn`, `onSetOut`, `onReset: (() -> Void)? = nil` (the reset button shows only when set). Built on `UMUIIconButton`.
