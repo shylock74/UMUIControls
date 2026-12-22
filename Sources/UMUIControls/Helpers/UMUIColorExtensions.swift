@@ -90,6 +90,38 @@ public extension Color {
     }
     
     #if os(macOS)
+    /// This color made opaque and, only when needed, darkened until white text on it
+    /// reaches the given WCAG contrast ratio.
+    /// - Parameters:
+    ///   - minimumContrast: The contrast ratio to reach (4.5 is the WCAG AA level for normal text).
+    ///   - shade: An extra darkening factor for interactive states (1 leaves the color as it is).
+    func umFillForWhiteText(minimumContrast: Double = 4.5, shade: Double = 1) -> Color {
+        guard let rgb = resolveToNSColor().usingColorSpace(.sRGB) else { return self }
+        let components = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map(Double.init)
+        var scale = 1.0
+        while scale > 0, Self.umContrastWithWhite(components.map { $0 * scale }) < minimumContrast {
+            scale -= 0.01
+        }
+        let factor = max(scale, 0) * shade
+        return Color(.sRGB,
+                     red: components[0] * factor,
+                     green: components[1] * factor,
+                     blue: components[2] * factor,
+                     opacity: 1)
+    }
+    
+    /// The WCAG contrast ratio between white and this color taken as opaque.
+    internal var umContrastWithWhite: Double {
+        guard let rgb = resolveToNSColor().usingColorSpace(.sRGB) else { return 1 }
+        return Self.umContrastWithWhite([rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map(Double.init))
+    }
+    
+    private static func umContrastWithWhite(_ components: [Double]) -> Double {
+        let linear = components.map { $0 <= 0.04045 ? max($0, 0) / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        return 1.05 / (luminance + 0.05)
+    }
+    
     private func resolveToNSColor() -> NSColor {
         if self == .accentColor {
             if let assetAccent = NSColor(named: NSColor.Name("AccentColor"), bundle: Bundle.main) {

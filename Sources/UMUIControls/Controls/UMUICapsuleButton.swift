@@ -19,6 +19,10 @@ public enum UMUICapsuleButtonStyle: Sendable, Equatable {
     
     /// A custom background color with black or white text automatically calculated for optimal contrast.
     case custom(Color)
+    
+    /// An opaque accent fill with white text, for the main action of a window.
+    /// The accent is darkened when needed to keep the text readable (contrast of at least 4.5:1).
+    case prominent
 }
 
 /// The sizing options for `UMUICapsuleButton`.
@@ -70,7 +74,7 @@ public struct UMUICapsuleButton<Label: View>: View {
     
     /// Creates a capsule button with custom content.
     /// - Parameters:
-    ///   - style: The style (gray, accent, or custom).
+    ///   - style: The style (gray, accent, custom, or prominent).
     ///   - size: The size option (.large, .normal, or .small).
     ///   - glow: Adds a pulsing halo so the button reads as the primary action.
     ///   - action: The action to perform when tapped.
@@ -105,7 +109,7 @@ public extension UMUICapsuleButton where Label == Text {
     /// Creates a capsule button with a text title.
     /// - Parameters:
     ///   - title: The label text of the button.
-    ///   - style: The style (gray, accent, or custom).
+    ///   - style: The style (gray, accent, custom, or prominent).
     ///   - size: The size option (.large, .normal, or .small).
     ///   - action: The action to perform when tapped.
     init(
@@ -127,7 +131,7 @@ public extension UMUICapsuleButton where Label == SwiftUI.Label<Text, Image> {
     /// - Parameters:
     ///   - title: The label text of the button.
     ///   - systemImage: The name of the SF Symbol.
-    ///   - style: The style (gray, accent, or custom).
+    ///   - style: The style (gray, accent, custom, or prominent).
     ///   - size: The size option (.large, .normal, or .small).
     ///   - action: The action to perform when tapped.
     init(
@@ -229,7 +233,7 @@ struct CapsuleButtonStyle: ButtonStyle {
         switch style {
         case .gray:
             return colorScheme == .dark ? Color.white : Color.black
-        case .accent:
+        case .accent, .prominent:
             return environment.umAccentColor ?? .accentColor
         case .custom(let color):
             return color
@@ -267,6 +271,11 @@ struct CapsuleButtonStyle: ButtonStyle {
     }
     
     private func resolveFillColor(tint: Color, isPressed: Bool) -> Color {
+        if style == .prominent {
+            // Interactive states only darken the fill, so the contrast never drops.
+            let shade = isPressed ? 0.76 : (isHovered && isEnabled ? 0.88 : 1.0)
+            return tint.umFillForWhiteText(shade: shade)
+        }
         let alpha = resolveAlpha(isPressed: isPressed)
         return tint.opacity(alpha)
     }
@@ -280,7 +289,9 @@ struct CapsuleButtonStyle: ButtonStyle {
                 return tint.umContrastingTextColor(secondary: secondary, in: environment)
             }
             return tint
-        default:
+        case .prominent:
+            return .white
+        case .custom:
             return tint
         }
     }
@@ -373,6 +384,10 @@ struct UMUICapsuleButton_Previews: PreviewProvider {
                         
                         UMUICapsuleButton("Accent Button", style: .accent) {
                             print("Accent button clicked")
+                        }
+                        
+                        UMUICapsuleButton("Prominent Button", style: .prominent) {
+                            print("Prominent button clicked")
                         }
                         
                         UMUICapsuleButton("Yellow Custom", style: .custom(.yellow)) {

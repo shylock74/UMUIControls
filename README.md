@@ -124,7 +124,7 @@ public init(
 #### Parameters
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `style` | `UMUICapsuleButtonStyle` | `.gray` | The color theme: `.gray`, `.accent`, or `.custom(Color)`. |
+| `style` | `UMUICapsuleButtonStyle` | `.gray` | The color theme: `.gray`, `.accent`, `.custom(Color)`, or `.prominent`. |
 | `size` | `UMUICapsuleButtonSize` | `.small` | The sizing configuration: `.large`, `.normal`, or `.small`. |
 | `action` | `() -> Void` | *Required* | Closure invoked when the button is clicked. |
 | `label` | `View` | *Required* | SwiftUI content layout wrapped inside the capsule. |
@@ -138,6 +138,7 @@ public enum UMUICapsuleButtonStyle: Sendable, Equatable {
     case gray                // Gray bg; black/white text depending on contrast
     case accent              // System accent bg; black/white text depending on contrast
     case custom(Color)       // Custom color bg; black/white text calculated dynamically
+    case prominent           // Opaque accent bg, white text (contrast >= 4.5:1), for the main action
 }
 
 public enum UMUICapsuleButtonSize: Sendable, Equatable {
